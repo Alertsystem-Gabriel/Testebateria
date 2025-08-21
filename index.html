@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Energia da Bateria</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    select, input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .resultado {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .barra {
+      margin-top: 10px;
+      height: 25px;
+      background: #ddd;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .nivel {
+      height: 100%;
+      width: 0%;
+      background: green;
+      text-align: center;
+      color: white;
+      font-size: 14px;
+      transition: width 0.5s;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Calculadora de Bateria</h2>
+
+    <label for="tipo">Tipo de Bateria:</label>
+    <select id="tipo">
+      <option value="AA_Alcalina">AA Alcalina (1.5V)</option>
+      <option value="AA_NiMH">AA NiMH (1.2V)</option>
+      <option value="AAA_Alcalina">AAA Alcalina (1.5V)</option>
+      <option value="C_Alcalina">C Alcalina (1.5V)</option>
+      <option value="D_Alcalina">D Alcalina (1.5V)</option>
+      <option value="B9V">Bateria 9V Alcalina</option>
+      <option value="18650">18650 / Li-ion (3.7V)</option>
+      <option value="CR2032">CR2032 (3V Moeda)</option>
+      <option value="CR2450">CR2450 (3V Moeda)</option>
+      <option value="27A_12V">27A 12V Alcalina</option>
+      <option value="XSS8000">XSS 8000 (3.7V Li-ion)</option>
+    </select>
+
+    <label for="tensao">Tensão medida (V):</label>
+    <input type="number" id="tensao" step="0.01" placeholder="Ex: 3.75">
+
+    <button onclick="calcular()">Calcular</button>
+
+    <div class="resultado" id="resultado"></div>
+    <div class="barra"><div class="nivel" id="nivel"></div></div>
+  </div>
+
+  <script>
+    const baterias = {
+      "AA_Alcalina": {max: 1.5, min: 0.9},
+      "AA_NiMH": {max: 1.4, min: 1.0},
+      "AAA_Alcalina": {max: 1.5, min: 0.9},
+      "C_Alcalina": {max: 1.5, min: 0.9},
+      "D_Alcalina": {max: 1.5, min: 0.9},
+      "B9V": {max: 9.0, min: 6.0},
+      "18650": {max: 4.2, min: 3.0},
+      "CR2032": {max: 3.2, min: 2.5},
+      "CR2450": {max: 3.2, min: 2.5},
+      "27A_12V": {max: 12.0, min: 9.0},
+      "XSS8000": {max: 4.2, min: 3.0}
+    };
+
+    function calcular() {
+      let tipo = document.getElementById("tipo").value;
+      let tensao = parseFloat(document.getElementById("tensao").value);
+      let {max, min} = baterias[tipo];
+
+      if (isNaN(tensao)) {
+        alert("Digite a tensão medida!");
+        return;
+      }
+
+      let perc = ((tensao - min) / (max - min)) * 100;
+      perc = Math.max(0, Math.min(100, perc)); // limita de 0 a 100
+
+      document.getElementById("resultado").innerText = `Energia restante: ${perc.toFixed(1)}%`;
+
+      let nivel = document.getElementById("nivel");
+      nivel.style.width = perc + "%";
+      nivel.style.background = perc > 50 ? "green" : (perc > 20 ? "orange" : "red");
+      nivel.innerText = perc.toFixed(0) + "%";
+    }
+  </script>
+</body>
+</html>
